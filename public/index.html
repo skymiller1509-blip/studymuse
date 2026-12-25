@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyMuse · Notes in. Study kit out.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Nunito,system-ui,sans-serif;color:#241b3a;background:linear-gradient(135deg,#ffe29f,#ffa8c5 35%,#a8c8ff 70%,#b8f1cc);min-height:100vh;padding:20px}
+.wrap{max-width:920px;margin:auto}h1{font-family:Fredoka;font-size:clamp(44px,9vw,84px);margin:10px 0 0;color:#3b1470;text-shadow:3px 3px 0 #fff}
+.tag{font-size:clamp(18px,3vw,26px);font-weight:900;margin:4px 0 18px}
+.card{background:#fffdf7;border:3px solid #241b3a;border-radius:24px;box-shadow:8px 8px 0 #241b3a;padding:20px;margin:18px 0}
+textarea{width:100%;min-height:170px;border:3px solid #241b3a;border-radius:16px;padding:14px;font:inherit;font-size:17px;background:#fff}
+button{font:inherit;font-weight:900;border:3px solid #241b3a;border-radius:999px;padding:12px 22px;cursor:pointer;box-shadow:4px 4px 0 #241b3a;background:#ffd93d}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #241b3a}
+.primary{background:#ff6b9d;color:#fff;font-size:20px}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#e8e0ff}.tabs button.on{background:#6c3ce9;color:#fff}
+.panel{display:none;margin-top:16px}.panel.on{display:block}
+.flash{perspective:800px;min-height:150px;cursor:pointer}.inner{position:relative;transition:transform .5s;transform-style:preserve-3d;min-height:150px}
+.flash.flipped .inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;backface-visibility:hidden;border:3px solid #241b3a;border-radius:18px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;font-weight:700}
+.front{background:#ffe29f}.back{background:#b8f1cc;transform:rotateY(180deg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#fff;box-shadow:3px 3px 0 #241b3a}
+.opt.right{background:#7be495}.opt.wrong{background:#ff9d9d}.opt:disabled{opacity:.95;cursor:default}
+.score{font-family:Fredoka;font-size:30px}.plan li{margin:10px 0;font-size:18px}.muted{opacity:.75;font-weight:700}
+.badge{display:inline-block;background:#241b3a;color:#fff;border-radius:999px;padding:4px 12px;font-weight:900}
+</style></head><body><div class="wrap">
+<h1>✨ StudyMuse</h1><p class="tag">Long notes? Paste them. Get a summary, flashcards, a quiz, a study plan — then teach it back to prove you really get it.</p>
+<div class="card">
+<label for="notes"><b>Your notes</b></label>
+<textarea id="notes" placeholder="Paste your class notes, a textbook page, anything you need to learn..."></textarea>
+<div class="row"><button class="primary" id="go">Generate my study kit 🚀</button>
+<button id="sample">Try sample notes</button><span class="muted" id="status"></span></div>
+</div>
+<div class="card" id="out" hidden>
+<div class="row" style="margin:0 0 6px"><span class="badge" id="source"></span></div>
+<div class="tabs">
+<button data-t="summary" class="on">📝 Summary</button><button data-t="flash">🃏 Flashcards</button>
+<button data-t="quiz">❓ Quiz</button><button data-t="plan">📅 Study Plan</button>
+<button data-t="teach">🎤 Teach-Back</button></div>
+<section class="panel on" id="p-summary"></section>
+<section class="panel" id="p-flash"><p class="muted">Tap a card to flip it.</p><div class="grid" id="flashGrid"></div></section>
+<section class="panel" id="p-quiz"><p class="score" id="score">Score: 0 / 0</p><div id="quizBox"></div></section>
+<section class="panel" id="p-plan"><ol class="plan" id="planList"></ol></section>
+<section class="panel" id="p-teach">
+<p class="score">🎤 Teach it back</p>
+<p style="font-size:19px;line-height:1.6" id="teachPrompt">Generate your study kit first.</p>
+<p class="muted">Do not copy the summary. Explain it like you are teaching a friend. Right answers can hide wrong ideas. This checks your real understanding.</p>
+<textarea id="teachText" style="min-height:130px" placeholder="In my own words, this topic is about... It works because... For example..."></textarea>
+<div class="row"><button class="primary" id="teachGo">Check my understanding ✅</button><span class="muted" id="teachStatus"></span></div>
+<div id="teachOut" hidden>
+<p class="score" id="teachScore"></p>
+<p style="font-size:18px;line-height:1.6" id="teachFeedback"></p>
+<div class="grid">
+<div class="card" style="box-shadow:4px 4px 0 #241b3a;background:#eafff1"><h3>✅ You got</h3><ul id="teachStrengths"></ul></div>
+<div class="card" style="box-shadow:4px 4px 0 #241b3a;background:#fff0f0"><h3>🔍 Still missing</h3><ul id="teachMissing"></ul></div>
+</div>
+<p style="font-size:18px"><b>Next step:</b> <span id="teachNext"></span></p>
+<p class="muted" id="teachSource"></p>
+</div>
+</section>
+</div>
+<p class="muted">Built for GenHacks · Free Groq AI when a key is set, honest scripted fallback when it is not.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SAMPLE=`Photosynthesis is the process plants use to make their own food. Chlorophyll in the leaves captures sunlight. The plant takes in carbon dioxide from the air through tiny holes called stomata, and water from the soil through its roots. Using light energy, the plant converts carbon dioxide and water into glucose, which stores energy, and releases oxygen as a waste product. The overall equation is carbon dioxide plus water, with light, produces glucose plus oxygen. Photosynthesis happens mainly in the leaves, inside organelles called chloroplasts. Factors that affect the rate of photosynthesis include light intensity, carbon dioxide concentration, and temperature. If any one factor is in short supply, it becomes the limiting factor and slows the whole process. Farmers use this knowledge in greenhouses by adding extra light, carbon dioxide and warmth so crops grow faster.`;
+$("sample").onclick=()=>{$("notes").value=SAMPLE;$("status").textContent="Sample loaded. Now tap Generate.";};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t));
+});
+let answered=0,correct=0,total=0,currentSummary="";
+function render(d){
+  currentSummary=d.summary;
+  $("teachPrompt").textContent="Without looking back, explain this topic in your own words: "+d.summary.split(/(?<=[.!?])\s+/)[0];
+  $("teachText").value="";$("teachOut").hidden=true;$("teachStatus").textContent="";
+  $("out").hidden=false;
+  $("source").textContent=d.source==="groq-live"?"Live AI":"Scripted fallback (no AI key)";
+  $("p-summary").innerHTML="<p style='font-size:19px;line-height:1.6'></p>";
+  $("p-summary p").textContent=d.summary;
+  $("flashGrid").innerHTML="";
+  d.flashcards.forEach(f=>{
+    const el=document.createElement("div");el.className="flash";
+    el.innerHTML=`<div class="inner"><div class="face front"></div><div class="face back"></div></div>`;
+    el.querySelector(".front").textContent=f.question;el.querySelector(".back").textContent=f.answer;
+    el.onclick=()=>el.classList.toggle("flipped");$("flashGrid").appendChild(el);
+  });
+  answered=0;correct=0;total=d.quiz.length;$("quizBox").innerHTML="";updateScore();
+  d.quiz.forEach((q,qi)=>{
+    const box=document.createElement("div");box.className="card";box.style.boxShadow="4px 4px 0 #241b3a";
+    const h=document.createElement("h3");h.textContent=(qi+1)+". "+q.question;box.appendChild(h);
+    q.options.forEach(opt=>{
+      const b=document.createElement("button");b.className="opt";b.textContent=opt;
+      b.onclick=()=>{if(b.disabled)return;box.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===q.correctAnswer)x.classList.add("right");});
+        if(opt===q.correctAnswer)correct++;else b.classList.add("wrong");answered++;updateScore();};
+      box.appendChild(b);
+    });
+    $("quizBox").appendChild(box);
+  });
+  $("planList").innerHTML="";d.studyPlan.forEach(s=>{const li=document.createElement("li");li.textContent=s.replace(/^Day\s*\d+:\s*/i,"");$("planList").appendChild(li);});
+}
+function updateScore(){$("score").textContent=`Score: ${correct} / ${total}`+(answered===total&&total?` — done! ${correct===total?"Perfect 🎉":"Review the red ones, then try the flashcards."}`:"");}
+function fillList(id,items,empty){
+  const ul=$(id);ul.innerHTML="";
+  (items&&items.length?items:[empty]).forEach(s=>{const li=document.createElement("li");li.textContent=s;ul.appendChild(li);});
+}
+$("teachGo").onclick=async()=>{
+  const explanation=$("teachText").value.trim();
+  if(!currentSummary){$("teachStatus").textContent="Generate your study kit first.";return;}
+  if(explanation.length<30){$("teachStatus").textContent="Write 2-3 sentences in your own words first.";return;}
+  $("teachGo").disabled=true;$("teachStatus").textContent="Checking your understanding...";
+  try{
+    const r=await fetch("/api/teachback",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({summary:currentSummary,explanation})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||"Something went wrong");
+    $("teachOut").hidden=false;
+    $("teachScore").textContent=d.score+" / 100 — "+d.verdict;
+    $("teachFeedback").textContent=d.feedback;
+    fillList("teachStrengths",d.strengths,"Nothing clear yet. Start with the main idea.");
+    fillList("teachMissing",d.missing,"Nothing missing. Nice work!");
+    $("teachNext").textContent=d.nextStep;
+    $("teachSource").textContent=d.source==="groq-live"?"Graded by live AI":"Graded by scripted fallback (no AI key)";
+    $("teachStatus").textContent="Done. Edit your explanation and check again to raise your score.";
+  }catch(e){$("teachStatus").textContent=e.message;}
+  $("teachGo").disabled=false;
+};
+$("go").onclick=async()=>{
+  const text=$("notes").value.trim();
+  if(text.length<40){$("status").textContent="Paste a few sentences first, or tap Try sample notes.";return;}
+  $("go").disabled=true;$("status").textContent="Making your study kit...";
+  try{
+    const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||"Something went wrong");
+    render(d);$("status").textContent="Done! Tap the tabs.";
+    $("out").scrollIntoView({behavior:"smooth"});
+  }catch(e){$("status").textContent=e.message;}
+  $("go").disabled=false;
+};
+</script></body></html>

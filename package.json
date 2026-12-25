@@ -1,0 +1,1 @@
+{"description":"StudyMuse - paste notes, get a summary, flashcards, quiz and study plan. GenHacks demo with free Groq AI and a scripted fallback.","engines":{"node":">=18"},"name":"studymuse","private":true,"type":"module","version":"1.0.0"}
